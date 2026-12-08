@@ -198,3 +198,6 @@ def ingest_all_pdfs():
                 embeddings,
                 filename
             )
+
+if __name__ == "__main__":
+    ingest_all_pdfs()
