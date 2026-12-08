@@ -34,5 +34,46 @@ def create_chunks(pages):
         current_chunk = ""
 
         for paragraph in  paragraphs:
-            if len(paragraph) > paragraphs:
-                
+            if len(paragraph) > chunk_size:
+
+                if current_chunk:
+                    chunks.append({
+                        "text": current_chunk,
+                        "page_number": page["page_number"]
+                    })
+                    current_chunk = ""
+
+                for start in range(0, len(paragraph), chunk_size):
+
+                    piece = paragraph[start:start + chunk_size].strip()
+
+                    if piece:
+                        chunks.append({
+                            "text": piece,
+                            "page_number": page["page_number"]
+                        })
+
+                continue
+
+            if len(current_chunk) + len(paragraph) <= chunk_size:
+                current_chunk = (
+                    current_chunk + "\n\n" + paragraph
+                    if current_chunk else paragraph
+                )
+
+            else:
+
+                chunks.append({
+                    "text": current_chunk,
+                    "page_number": page["page_number"]
+                })
+
+                current_chunk = paragraph
+
+        if current_chunk:
+            chunks.append({
+                "text": current_chunk,
+                "page_number": page["page_number"]
+            })
+
+    return chunks
