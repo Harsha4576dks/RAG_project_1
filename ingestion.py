@@ -1,4 +1,7 @@
+import os
+
 from pypdf import PdfReader
+from dotenv import load_dotenv
 from openai import OpenAI
 
 
@@ -81,6 +84,13 @@ def create_chunks(pages):
     return chunks
 
 def generate_embeddings(chunks):
+
+    load_dotenv()
+   
+    openai_client = OpenAI(
+    api_key=os.getenv("OPENROUTER_API_KEY"),
+    base_url="https://openrouter.ai/api/v1",
+)
 
     texts = [
         chunk["text"]
