@@ -1,4 +1,6 @@
 from pypdf import PdfReader
+from openai import OpenAI
+
 
 def extract_text(pdf_path):
 
@@ -77,3 +79,32 @@ def create_chunks(pages):
             })
 
     return chunks
+
+def generate_embeddings(chunks):
+
+    texts = [
+        chunk["text"]
+        for chunk in chunks
+    ]
+
+    batch_size = 50
+    all_embeddings = []
+
+    for start in range(0, len(texts), batch_size):
+
+        batch = texts[start:start + batch_size]
+
+        response = openai_client.embeddings.create(
+            model = "nvidia/nemotron-3.5-embed-1b:free",
+            input = batch
+        )
+
+        embeddings = sorted(
+            response.data,
+            key = lambda item: item.index
+        )
+
+        for item in embeddings:
+            all_embeddings.append(item.embedding)
+
+    return all_embeddings
