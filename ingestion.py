@@ -161,3 +161,40 @@ def store_chunks(chunks, embeddings, source):
     )
 
     print(f"Successfully indexed {source}")
+
+
+
+def ingest_all_pdfs():
+
+    folder_path = "documents"
+
+    for filename in os.listdir(folder_path):
+
+        if filename.lower().endswith(".pdf"):
+
+            pdf_path = os.path.join(
+                folder_path,
+                filename
+            )
+
+            print("\nProcessing:", filename)
+
+            pages = extract_text(pdf_path)
+
+            if not pages:
+                print("No extractable text:", filename)
+                continue
+
+            chunks = create_chunks(pages)
+
+            if not chunks:
+                print("No chunks created:", filename)
+                continue
+
+            embeddings = generate_embeddings(chunks)
+
+            store_chunks(
+                chunks,
+                embeddings,
+                filename
+            )
