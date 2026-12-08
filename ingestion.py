@@ -1,8 +1,18 @@
 import os
 
+import chromadb
 from pypdf import PdfReader
 from dotenv import load_dotenv
 from openai import OpenAI
+
+
+client = chromadb.PersistentClient(
+    path="./chroma_db"
+)
+
+collection = client.get_or_create_collection(
+    name="pdf_documents"
+)
 
 
 def extract_text(pdf_path):
@@ -119,27 +129,32 @@ def generate_embeddings(chunks):
 
     return all_embeddings
 
-def store_chunks(chunks, embeddigs, source):
+def store_chunks(chunks, embeddings, source):
 
     collection.delete(
         where={"source": source}
     )
 
-    ids=[]
-    documents=[]
-    metadatas=[]
+    ids = []
+
+    documents = []
+
+    metadatas = []
 
     for index, chunk in enumerate(chunks):
 
         ids.append(f"{source}_chunk_{index}")
-        documents.append({
+
+        documents.append(chunk["text"])
+
+        metadatas.append({
             "source": source,
             "page_number": chunk["page_number"],
             "chunk_number": index
         })
 
     collection.upsert(
-        ids = ids,
+        ids=ids,
         documents=documents,
         embeddings=embeddings,
         metadatas=metadatas
