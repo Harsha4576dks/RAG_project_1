@@ -118,3 +118,31 @@ def generate_embeddings(chunks):
             all_embeddings.append(item.embedding)
 
     return all_embeddings
+
+def store_chunks(chunks, embeddigs, source):
+
+    collection.delete(
+        where={"source": source}
+    )
+
+    ids=[]
+    documents=[]
+    metadatas=[]
+
+    for index, chunk in enumerate(chunks):
+
+        ids.append(f"{source}_chunk_{index}")
+        documents.append({
+            "source": source,
+            "page_number": chunk["page_number"],
+            "chunk_number": index
+        })
+
+    collection.upsert(
+        ids = ids,
+        documents=documents,
+        embeddings=embeddings,
+        metadatas=metadatas
+    )
+
+    print(f"Successfully indexed {source}")
