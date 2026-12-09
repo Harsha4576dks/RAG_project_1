@@ -6,6 +6,14 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 
+load_dotenv()
+
+
+openai_client = OpenAI(
+        api_key=os.getenv("OPENROUTER_API_KEY"),
+        base_url="https://openrouter.ai/api/v1"
+    )
+
 client = chromadb.PersistentClient(
     path="./chroma_db"
 )
@@ -94,18 +102,8 @@ def create_chunks(pages):
     return chunks
 
 def generate_embeddings(chunks):
-
-    load_dotenv()
-   
-    openai_client = OpenAI(
-    api_key=os.getenv("OPENROUTER_API_KEY"),
-    base_url="https://openrouter.ai/api/v1",
-)
-
-    texts = [
-        chunk["text"]
-        for chunk in chunks
-    ]
+    
+    texts = [chunk["text"] for chunk in chunks]
 
     batch_size = 50
     all_embeddings = []
@@ -114,20 +112,44 @@ def generate_embeddings(chunks):
 
         batch = texts[start:start + batch_size]
 
-        response = openai_client.embeddings.create(
-            model = "nvidia/nemotron-3.5-embed-1b:free",
-            input = batch
-        )
+        print(f"Processing batch starting at chunk {start}")
+
+        try:
+            response = openai_client.embeddings.create(
+                model="nvidia/nemotron-3.5-embed-8b:free",
+                input=batch
+            )
+
+        except Exception as error:
+
+            print("Batch failed:", error)
+
+            for index, text in enumerate(batch):
+
+                try:
+                    openai_client.embeddings.create(
+                        model="nvidia/nemotron-3.5-embed-8b:free",
+                        input=[text]
+                    )
+
+                except Exception as chunk_error:
+
+                    print("Problematic chunk:", start + index)
+                    print("Chunk preview:", repr(text[:200]))
+                    print("Error:", chunk_error)
+
+            raise
 
         embeddings = sorted(
             response.data,
-            key = lambda item: item.index
+            key=lambda item: item.index
         )
 
         for item in embeddings:
             all_embeddings.append(item.embedding)
 
     return all_embeddings
+
 
 def store_chunks(chunks, embeddings, source):
 
