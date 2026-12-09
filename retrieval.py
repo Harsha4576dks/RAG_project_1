@@ -1,0 +1,88 @@
+import os
+import chromadb
+
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+
+client = chromadb.PersistentClient(
+    path="./chroma_db"
+)
+
+collection = client.get_or_create_collection(
+    name = "pdf_documents"
+)
+
+openai_client  = OpenAI(
+    api_key=os.getenv("OPENROUTER_API_KEY"),
+    base_url="https://openrouter.ai/api/v1"
+)
+
+
+
+def generate_query_embedding(question):
+
+    response =  openai_client.embeddings.create(
+        model = "nvidia/nemotron-3.5-embed-1b:free",
+        input = [question]
+    )
+
+    return response.data[0].embedding
+
+
+def retrieve_documents(question, top_k=3, source=None):
+
+    total_chunks = collection.count()
+
+    if total_chunks == 0:
+        return []
+
+    query_embedding = generate_query_embedding(question)
+
+    search_options = {
+        "query_embeddings": [query_embedding],
+        "n_results": min(top_k, total_chunks),
+        "include": ["documents", "metadata", "distances"]
+    }
+
+    if source:
+        search_options["where"] = {
+            "source": source
+            }
+
+    results = collection.query(**search_options)
+
+    retrieved_chunks = []
+
+    documents = results["documents"][0]
+    metadatas = results["metadatas"][0]
+    distances = results["distances"][0]
+
+    for document, metadata, distance in zip(
+        documents, metadatas, distances
+    ):
+
+        retrieved_chunks.append({
+            "text": document,
+            "source":metadata["source"],
+            "page_number": metadata["page_number"],
+            "distance": distance
+        })
+
+
+    if __name__ == "__main__":
+
+        question = input("Ask a question: ")
+
+        results = retrieve_documents(question)
+
+        if not results:
+            print("No relevant documents found")
+
+        for result in results:
+
+            print("\nSource:", result["source"])
+            print("Page:", result["page_number"])
+            print("Distance:", result["distance"])
+            print("Content:", result["text"])
