@@ -24,7 +24,7 @@ openai_client  = OpenAI(
 def generate_query_embedding(question):
 
     response =  openai_client.embeddings.create(
-        model = "nvidia/nemotron-3.5-embed-1b:free",
+        model = "meta/muse-ember-1.1:free",
         input = [question]
     )
 
@@ -65,24 +65,29 @@ def retrieve_documents(question, top_k=3, source=None):
 
         retrieved_chunks.append({
             "text": document,
-            "source":metadata["source"],
+            "source": metadata["source"],
             "page_number": metadata["page_number"],
             "distance": distance
         })
 
+    return retrieved_chunks
 
-    if __name__ == "__main__":
 
-        question = input("Ask a question: ")
+if __name__ == "__main__":
+    results = retrieve_documents(
+        question="What is a function?",
+        top_k=3,
+        source="python.pdf"
+    )
 
-        results = retrieve_documents(question)
+    if not results:
+        if collection.count() == 0:
+            print("No documents are indexed. Run ingestion.py first.")
+        else:
+            print("No relevant documents found for source:", "python.pdf")
 
-        if not results:
-            print("No relevant documents found")
-
-        for result in results:
-
-            print("\nSource:", result["source"])
-            print("Page:", result["page_number"])
-            print("Distance:", result["distance"])
-            print("Content:", result["text"])
+    for result in results:
+        print("\nSource:", result["source"])
+        print("Page:", result["page_number"])
+        print("Distance:", result["distance"])
+        print("Content:", result["text"])
