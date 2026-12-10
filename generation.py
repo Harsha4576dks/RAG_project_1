@@ -1,4 +1,5 @@
 import os
+import sys
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -9,7 +10,7 @@ load_dotenv()
 
 client = OpenAI(
     api_key=os.getenv("OPENROUTER_API_KEY"),
-    base_url="http://openrouter.ai/api/v1"
+    base_url="https://openrouter.ai/api/v1"
 )
 
 MODEL = os.getenv("OPENROUTER_CHAT_MODEL")
@@ -33,7 +34,7 @@ def prepare_context(documents):
 
         """
 
-        return context
+    return context
 
 
 def generate_answer(question, context):
@@ -97,7 +98,7 @@ def answer_question(question):
     for document in documents:
         sources.append({
             "source": document["source"],
-            "page_number": documents["page_number"]
+            "page_number": document["page_number"]
         })
 
     return {
@@ -106,6 +107,7 @@ def answer_question(question):
     }
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
 
     while True:
         question = input("\nAsk a question (or type exit): ")
