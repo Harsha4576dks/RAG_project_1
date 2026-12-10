@@ -24,7 +24,7 @@ openai_client  = OpenAI(
 def generate_query_embedding(question):
 
     response =  openai_client.embeddings.create(
-        model = "meta/muse-ember-1.1:free",
+        model = "nvidia/nemotron-3.5-embed-1b:free",
         input = [question]
     )
 

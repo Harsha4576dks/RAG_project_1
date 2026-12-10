@@ -116,7 +116,7 @@ def generate_embeddings(chunks):
 
         try:
             response = openai_client.embeddings.create(
-                model="meta/muse-ember-1.1:free",
+                model="nvidia/nemotron-3.5-embed-1b:free",
                 input=batch
             )
 
@@ -128,7 +128,7 @@ def generate_embeddings(chunks):
 
                 try:
                     openai_client.embeddings.create(
-                        model="meta/muse-ember-1.1:free",
+                        model="nvidia/nemotron-3.5-embed-1b:free",
                         input=[text]
                     )
 
