@@ -17,6 +17,8 @@ MODEL = os.getenv("OPENROUTER_CHAT_MODEL")
 if not MODEL:
     raise ValueError("OPENROUTER_CHAT_MODEL is missing")
 
+
+
 def prepare_context(documents):
 
     context = ""
@@ -80,11 +82,7 @@ def generate_answer(question, context):
 
 def answer_question(question):
 
-    documents = retrieve_documents(
-
-        question,
-        top_k=3
-    )
+    documents = retrieve_documents(question, top_k=3)
 
     if not documents:
         return {
