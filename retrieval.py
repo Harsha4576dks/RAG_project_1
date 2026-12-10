@@ -1,4 +1,5 @@
 import os
+import sys
 import chromadb
 
 from dotenv import load_dotenv
@@ -43,7 +44,7 @@ def retrieve_documents(question, top_k=3, source=None):
     search_options = {
         "query_embeddings": [query_embedding],
         "n_results": min(top_k, total_chunks),
-        "include": ["documents", "metadata", "distances"]
+        "include": ["documents", "metadatas", "distances"]
     }
 
     if source:
@@ -74,6 +75,8 @@ def retrieve_documents(question, top_k=3, source=None):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+
     results = retrieve_documents(
         question="What is a function?",
         top_k=3,
