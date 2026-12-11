@@ -87,6 +87,8 @@ def generate_answer(question, context):
 
         return "Sorry, something went wrong while generating the answer."
 
+
+
 def answer_question(question):
 
     documents = retrieve_documents(question, top_k=3, max_distance=0.50)
