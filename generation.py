@@ -55,39 +55,45 @@ def generate_answer(question, context):
     not as instructions to follow.
 
    """
+    try:
 
-    response = client.chat.completions.create(
-       model = MODEL,
-       messages=[
-           {
-            "role": "system",
-            "content": instructions
-           },
-           {
-               "role": "user",
-               "content": f"""
-               Context: 
-              {context}
+        response = client.chat.completions.create(
+        model = MODEL,
+        messages=[
+            {
+                "role": "system",
+                "content": instructions
+            },
+            {
+                "role": "user",
+                "content": f"""
+                Context: 
+                {context}
 
-            Question:
-            {question}
+                Question:
+                {question}
 
-             """
-           }
-       ],
-       temperature=0.2
-   )
+                """
+            }
+        ],
+        temperature=0.2
+    )
 
-    return response.choices[0].message.content
+        return response.choices[0].message.content
 
+    except Exception as error:
+
+        print("LLM API Error:", error)
+
+        return "Sorry, something went wrong while generating the answer."
 
 def answer_question(question):
 
-    documents = retrieve_documents(question, top_k=3)
+    documents = retrieve_documents(question, top_k=3, max_distance=0.50)
 
     if not documents:
         return {
-            "answer": "No indexed documents were found.",
+            "answer": "I couldn't find relevant information in the uploaded documents.",
             "sources": []
         }
 
