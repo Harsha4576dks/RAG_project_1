@@ -14,7 +14,6 @@ client = OpenAI(
 )
 
 MODEL = os.getenv("OPENROUTER_CHAT_MODEL")
-
 if not MODEL:
     raise ValueError("OPENROUTER_CHAT_MODEL is missing")
 
@@ -92,7 +91,6 @@ def generate_answer(question, context):
 def answer_question(question):
 
     documents = retrieve_documents(question, top_k=3, max_distance=0.50)
-
     if not documents:
         return {
             "answer": "I couldn't find relevant information in the uploaded documents.",
