@@ -12,6 +12,33 @@ for chunk_id, document in zip(
     print("\nID:", chunk_id)
     print("Content:", document)
 
+
+evaluation_data = [
+    {
+        "question": "What is Python inheritance?",
+        "expected_answer": "One class can inherit properties and methods from another class.",
+        "relevant_chunk_ids": [
+            "python.pdf_chunk_5",
+            "python.pdf_chunk_6"
+        ]
+    },
+    {
+        "question": "What is a Python function?",
+        "expected_answer": "A function is a reusable block of code.",
+        "relevant_chunk_ids": [
+            "python.pdf_chunk_2"
+        ]
+    },
+    {
+        "question": "What is a Python list?",
+        "expected_answer": "A list stores multiple values in an ordered collection.",
+        "relevant_chunk_ids": [
+            "python.pdf_chunk_10"
+        ]
+    }
+]
+
+
 def calculate_recall(relevant_ids, retrieved_ids):
 
     if not relevant_ids:
