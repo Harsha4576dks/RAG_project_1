@@ -32,7 +32,7 @@ def generate_query_embedding(question):
     return response.data[0].embedding
 
 
-def retrieve_documents(question, top_k=3, source=None, max_distance=0.50):
+def retrieve_documents(question, top_k=3, source=None, max_distance=None):
 
     total_chunks = collection.count()
 
@@ -60,19 +60,25 @@ def retrieve_documents(question, top_k=3, source=None, max_distance=0.50):
     metadatas = results["metadatas"][0]
     distances = results["distances"][0]
 
-    for document, metadata, distance in zip(
-        documents, metadatas, distances
+    ids = result["ids"][0]
+
+    for chunk_id, document, metadata, distance in zip(
+         ids,
+         documents,
+         metadatas,
+         distances
     ):
 
-        if distance  > max_distance:
-            continue
+        if max_distance is not None and distance > max_distance:
+           continue
 
         retrieved_chunks.append({
-            "text": document,
-            "source": metadata["source"],
-            "page_number": metadata["page_number"],
-            "distance": distance
-        })
+    "id": chunk_id,
+    "text": document,
+    "source": metadata["source"],
+    "page_number": metadata["page_number"],
+    "distance": distance
+})
 
     return retrieved_chunks
 
