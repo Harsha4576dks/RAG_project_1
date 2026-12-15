@@ -1,5 +1,6 @@
 import os
 import sys
+import re
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -121,6 +122,29 @@ def answer_question(question):
     return {
         "answer": answer,
         "sources": sources
+    }
+
+
+def validate_citations(answer, documents):
+
+    allowed_sources = {
+        f"s{index}"
+        for index in range(1, len(documents) + 1)
+    }
+
+    cited_sources = set(
+        re.findall(r"\[(S\d+)]\",answer)
+    )
+
+    valid_sources = cited_sources.intersection(
+        allowed_sources
+    )
+
+    invalid_sources = cited_sources - allowed_sources
+
+    return {
+        "valid_sources": sorted(valid_sources)),
+        "invalid_sources": sorted(invalid_sources)
     }
 
 if __name__ == "__main__":
