@@ -113,27 +113,36 @@ def answer_question(question):
     answer = generate_answer(question, context)
     sources = []
 
-    for document in documents:
+    for index,document in enumerate(documents, start=1):
         sources.append({
+            "citation": f"S{index}",
+            "chunk_id": document["id"],
             "source": document["source"],
-            "page_number": document["page_number"]
+            "page_number": document["page_number"],
+            "text": document["text"]
         })
+
+    citation_check = validate_citations(
+        answer,
+        documents
+    )
 
     return {
         "answer": answer,
-        "sources": sources
+        "sources": sources,
+        "citation_check": citation_check
     }
 
 
 def validate_citations(answer, documents):
 
     allowed_sources = {
-        f"s{index}"
+        f"S{index}"
         for index in range(1, len(documents) + 1)
     }
 
     cited_sources = set(
-        re.findall(r"\[(S\d+)]\",answer)
+        re.findall(r"\[(S\d+)\]", answer)
     )
 
     valid_sources = cited_sources.intersection(
@@ -143,9 +152,10 @@ def validate_citations(answer, documents):
     invalid_sources = cited_sources - allowed_sources
 
     return {
-        "valid_sources": sorted(valid_sources)),
+        "valid_sources": sorted(valid_sources),
         "invalid_sources": sorted(invalid_sources)
     }
+
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
