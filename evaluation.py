@@ -5,9 +5,8 @@ records = collection.get(
 )
 
 for chunk_id, document in zip(
-    records["ids"]
+    records["ids"],
     records["documents"]
 ):
-
     print("\nID:", chunk_id)
     print("Content:", document)
