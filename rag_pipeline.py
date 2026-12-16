@@ -14,8 +14,8 @@ def answer_question(question):
     try:
         documents = retrieve_documents(
             question,
-            top_k=3,
-            max_distance=0.50
+            top_k=5,
+            max_distance=None
         )
 
         if not documents:
