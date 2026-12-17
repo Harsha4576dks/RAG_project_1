@@ -10,8 +10,8 @@ function Chat() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    const handleSubmit = async (e) => {
 
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (!question.trim()) {
