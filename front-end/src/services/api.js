@@ -12,4 +12,18 @@ const api = axios.create({
 
 });
 
+
+export const askQuestion = async (question) => {
+
+    const response = await api.post(
+        "/chat/ask",
+        {
+            question: question
+        }
+    );
+
+    return response.data;
+};
+
+
 export default api;
