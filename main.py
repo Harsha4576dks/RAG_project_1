@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from routers.chat import router as chat_router
+from routers.documents import router as document_router
 
 app = FastAPI(
     title="PDF RAG Assistant",
@@ -36,3 +37,4 @@ def health():
     }
 
 app.include_router(chat_router)
+app.include_router(document_router)
