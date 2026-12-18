@@ -221,5 +221,25 @@ def ingest_all_pdfs():
                 filename
             )
 
+def ingest_pdf(pdf_path):
+
+    pages = extract_text(pdf_path)
+    if not pages:
+        raise ValueError("No extractable text found in PDF")
+
+    chunks = create_chunks(pages)
+    if not chunks:
+        raise ValueError("No chunks were created")
+
+    embeddings = generate_embeddings(chunks)
+    source = os.path.basename(pdf_path)
+    store_chunks(chunks, embeddings, source)
+
+    return {
+        "filename": source,
+        "total_pages": len(pages),
+        "total_chunks": len(chunks)
+    }
+
 if __name__ == "__main__":
     ingest_all_pdfs()
