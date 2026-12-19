@@ -1,6 +1,27 @@
+# Environment variables
 .env
-myenv
+.env.*
+!.env.example
+
+# Python
 __pycache__/
-chroma_db/
+*.py[cod]
 .venv/
+venv/
+
+# Logs
 *.log
+
+# ChromaDB generated data
+chroma_db/
+
+# React
+node_modules/
+dist/
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
