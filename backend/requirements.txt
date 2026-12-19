@@ -6,3 +6,4 @@ openai
 chromadb
 pypdf
 python-multipart
+pytest
