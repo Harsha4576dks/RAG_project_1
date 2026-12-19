@@ -70,6 +70,32 @@ def evaluate_rag():
 
     return results
 
+
+def calculate_keyword_coverage(expected, generated):
+    print("Keyword coverage:", score, "%")
+
+    expected_words = set(
+        expected.lower().split()
+    )
+
+    generated_words = set(
+        generated.lower().split()
+    )
+
+    if not expected_words:
+        return 0
+
+    matching_words = expected_words.intersection(
+        generated_words
+    )
+
+    score = (
+        len(matching_words) / len(expected_words)
+    ) * 100
+
+    return round(score, 2)
+
+
 if __name__ == "__main__":
 
     evaluate_rag()
