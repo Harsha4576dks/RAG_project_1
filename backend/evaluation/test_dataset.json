@@ -1,0 +1,18 @@
+[
+    {
+        "question": "What is Python inheritance?",
+        "expected_answer": "Inheritance allows a child class to acquire properties and methods from a parent class."
+    },
+    {
+        "question": "Who created Python?",
+        "expected_answer": "Python was created by Guido van Rossum."
+    },
+    {
+        "question": "What is code reusability?",
+        "expected_answer": "Code reusability means using existing code instead of writing the same functionality again."
+    },
+    {
+        "question": "What is the main purpose of a list in Python?",
+        "expected_answer": "A list stores multiple items in a single ordered collection."
+    }
+]
